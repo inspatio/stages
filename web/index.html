@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10151c">
+  <title>STAGEs · Scene Studio</title>
+  <link rel="stylesheet" href="/assets/style.css?v=11">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/" aria-label="STAGEs"><span class="brand-icon">S</span><strong>STAGEs</strong><span class="brand-divider"></span><span class="studio" data-en="Scene Studio" data-zh="场景工作室"></span></a>
+  <div class="header-actions"><span id="model-state" class="badge" role="status"></span><button id="language" class="quiet">中文</button></div>
+</header>
+<div class="workspace">
+  <div class="intro"><div><p class="eyebrow">STATIC–TEMPORAL ADAPTIVE GAUSSIAN ESTIMATION</p><h1 data-en="Your moments, in a new dimension." data-zh="让影像，走进新的维度。"></h1><p data-en="Turn images and videos into explorable 3D and 4D scenes." data-zh="从图片与视频出发，探索可交互的三维与动态场景。"></p></div><span class="intro-tag" data-en="Reconstruction workspace" data-zh="场景重建工作空间"></span></div>
+  <main>
+    <aside class="panel settings">
+      <div class="section-heading"><span class="step">01</span><h2 data-en="Create a scene" data-zh="创建场景"></h2></div>
+      <fieldset id="settings-fields">
+        <label for="dynamic" data-en="Scene mode" data-zh="场景模式"></label>
+        <div class="mode-switch" role="group" aria-label="Scene mode"><button type="button" data-mode="false" class="selected" aria-pressed="true"><span class="mode-icon">◇</span><span data-en="Static" data-zh="静态"></span></button><button type="button" data-mode="true" aria-pressed="false"><span class="mode-icon">◈</span><span data-en="Dynamic" data-zh="动态"></span></button></div>
+        <select id="dynamic" hidden><option value="false">Static</option><option value="true">Dynamic</option></select>
+        <label for="files" data-en="Source media" data-zh="输入素材"></label>
+        <label for="files" id="dropzone" class="dropzone" tabindex="0"><span class="upload-icon">↥</span><strong data-en="Drop your images or videos" data-zh="将图片或视频拖到这里"></strong><span data-en="or click to browse files" data-zh="或点击选择文件"></span><small data-en="Images · Videos · Multiple files" data-zh="图片 · 视频 · 支持多文件"></small></label>
+        <input id="files" type="file" accept="image/*,video/*" multiple hidden>
+        <div id="file-list" class="file-list"></div>
+        <button id="clear-input" type="button" class="quiet" disabled data-en="Clear input" data-zh="清空输入"></button>
+        <div class="divider"></div>
+        <div class="section-heading compact"><h3 data-en="Reconstruction" data-zh="重建设定"></h3></div>
+        <div class="field-pair quality-fields"><div><label for="static_precision" data-en="Static quality" data-zh="静态精度"></label><select id="static_precision" class="precision"></select></div><div data-dynamic-only hidden><label for="dynamic_precision" data-en="Dynamic quality" data-zh="动态精度"></label><select id="dynamic_precision" class="precision"></select></div></div>
+        <div class="inline-field" data-dynamic-only hidden><label for="frames" data-en="Sampled frames" data-zh="动态抽帧数"></label><input id="frames" type="number" min="1" value="12"></div>
+        <label class="toggle-row" data-dynamic-only hidden><span data-en="Temporal interpolation" data-zh="连续时间内插"></span><input id="interpolate" type="checkbox" role="switch"></label>
+        <div class="inline-field" id="factor-field" data-dynamic-only hidden><label for="factor" data-en="Interpolation factor" data-zh="内插倍率"></label><select id="factor"><option value="2">2×</option><option value="4" selected>4×</option><option value="8">8×</option></select></div><small id="tracking-note" class="dependency-note" data-dynamic-only hidden></small>
+        <div class="divider"></div>
+        <div class="section-heading compact"><h3 data-en="Filter" data-zh="Filter"></h3></div>
+          <div id="depth-controls"><label for="depth-threshold" data-en="Depth edge threshold" data-zh="深度边缘阈值"></label><div class="depth-slider-row"><input id="depth-threshold" type="range" min="0" max="1" step="0.001" value="0.5" aria-label="Depth edge threshold" aria-valuetext="0.070"><output id="depth-threshold-value">0.070</output></div><div class="depth-endpoints"><span data-en="Cleaner" data-zh="更干净"></span><span data-en="More complete" data-zh="更完整"></span></div></div>
+        <small class="dependency-note" data-en="Adjust anytime while viewing the scene to see the changes." data-zh="查看场景时可随时调整，实时观察效果变化。"></small>
+        <details id="advanced"><summary><span data-en="Advanced options" data-zh="高级选项"></span><span class="chevron">⌄</span></summary><div class="advanced-body">
+          <div data-dynamic-only hidden><label for="mask" data-en="Mask prediction" data-zh="Mask 预测方式"></label><select id="mask"><option value="model" data-en="Model prediction" data-zh="模型预测"></option><option value="gmos" disabled>GMOS</option></select><small id="gmos-note" class="dependency-note"></small></div>
+          <label class="toggle-row"><span data-en="Sky segmentation" data-zh="天空分割"></span><input type="checkbox" id="sky" role="switch" checked></label><small id="sky-note" class="dependency-note"></small>
+          <label class="toggle-row"><span data-en="Large-scale filtering" data-zh="大尺度过滤"></span><input type="checkbox" id="scale_filter" role="switch" checked></label><div class="inline-field"><label for="scale_percentile" data-en="Scale percentile" data-zh="尺度百分位阈值"></label><input id="scale_percentile" type="number" min="0.01" max="100" step="0.1" value="99.8"></div>
+        </div></details>
+      </fieldset>
+      <button id="run" class="primary" disabled><span id="run-label" data-en="Reconstruct scene" data-zh="开始重建场景"></span><span aria-hidden="true">↗</span></button>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <details id="stage-log" hidden><summary data-en="Reconstruction log" data-zh="重建日志"></summary><ol id="stage-entries"></ol></details>
+    </aside>
+    <div class="results-column">
+      <section class="panel gpu-panel"><div class="gpu-heading"><h2><span class="live-dot"></span><span data-en="GPU monitor" data-zh="GPU 实时监控"></span></h2><span id="gpu-updated" class="muted"></span></div><div id="gpu-cards" class="gpu-cards"></div><p id="gpu-note" class="muted"></p></section>
+      <section class="panel viewer-panel" id="viewer-panel">
+        <div class="viewer-header"><div class="section-heading"><span class="step">02</span><h2 data-en="Scene explorer" data-zh="场景查看器"></h2></div><div class="viewer-actions"><span id="scene-badge" class="badge subdued" data-en="No scene yet" data-zh="等待场景"></span><button id="reset-view" class="quiet" disabled data-en="Reset view" data-zh="重置视角"></button><button id="fullscreen" class="icon-button" aria-label="Fullscreen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button></div></div>
+        <div id="layer-controls" class="layer-controls" hidden>
+          <label class="toggle-row"><span data-en="Static GS" data-zh="静态 GS"></span><input id="show-static" type="checkbox" role="switch" checked disabled></label>
+          <label class="toggle-row"><span data-en="Dynamic GS" data-zh="动态 GS"></span><input id="show-dynamic" type="checkbox" role="switch" checked disabled></label>
+          <label class="toggle-row" id="interpolated-layer" hidden><span data-en="Interpolated frames" data-zh="内插帧"></span><input id="show-interpolated" type="checkbox" role="switch" checked disabled></label>
+        </div>
+        <div id="gs-load" class="gs-load" hidden><div class="load-caption"><span id="gs-load-label" role="status" aria-live="polite"></span><span id="gs-load-detail"></span></div><progress id="gs-load-bar" max="1" value="0" aria-label="Gaussian scene loading progress"></progress></div>
+        <div id="viewer"><div id="viewer-empty" class="viewer-empty"><div class="scene-art" aria-hidden="true"><span class="orbit orbit-one"></span><span class="orbit orbit-two"></span><span class="orbit orbit-three"></span><span class="scene-core">◇</span></div><h3 data-en="A new perspective awaits" data-zh="新的视角，即将呈现"></h3><p data-en="Add your media and reconstruct a scene to explore it here." data-zh="上传素材并开始重建，即可在这里自由探索。"></p><div class="empty-steps"><span data-en="01 Upload" data-zh="01 上传"></span><i>→</i><span data-en="02 Reconstruct" data-zh="02 重建"></span><i>→</i><span data-en="03 Explore" data-zh="03 探索"></span></div></div></div>
+        <div class="viewer-footer"><div class="playback" id="playback" hidden><button id="play" class="icon-button" disabled aria-label="Play">▶</button><input type="range" id="timeline" min="0" max="0" value="0" disabled aria-label="Frame"><span id="frame-label">— / —</span><label class="playback-speed" for="playback-speed"><span data-en="Speed" data-zh="速度"></span><input id="playback-speed" type="number" min="0.000001" step="any" value="1" aria-label="Playback speed"><span>×</span></label></div><p id="playback-note" class="muted" hidden></p><details id="rotation-controls"><summary><span data-en="Global scene rotation" data-zh="场景全局旋转"></span><span class="chevron">⌄</span></summary><div class="rotation-fields">
+          <label for="rotation-x">X <input id="rotation-x" type="range" min="-180" max="180" step="1" value="0" disabled><output id="rotation-x-value">0°</output></label>
+          <label for="rotation-y">Y <input id="rotation-y" type="range" min="-180" max="180" step="1" value="0" disabled><output id="rotation-y-value">0°</output></label>
+          <label for="rotation-z">Z <input id="rotation-z" type="range" min="-180" max="180" step="1" value="0" disabled><output id="rotation-z-value">0°</output></label>
+        </div><button id="reset-rotation" class="quiet" disabled data-en="Reset rotation" data-zh="重置旋转"></button></details><p class="viewer-hint" data-en="Left drag: orbit · Right drag: pan · Scroll: zoom · Double-click: set orbit center" data-zh="左键旋转 · 右键平移 · 滚轮缩放 · 双击设置旋转中心"></p></div>
+      </section>
+      <section class="panel mask-panel" id="mask-panel" hidden><div class="viewer-header"><h2 data-en="Motion masks" data-zh="运动 Mask"></h2><span class="muted" data-en="Prediction preview" data-zh="预测预览"></span></div><div id="mask-empty" class="mask-empty"><span class="mask-icon">▧</span><p data-en="Motion mask previews will appear after reconstruction." data-zh="重建完成后，这里将显示运动 Mask 视频。"></p></div><video id="preview" controls controlslist="nodownload" loop muted playsinline hidden></video></section>
+    </div>
+  </main>
+  <footer>STAGEs <span>·</span> <span data-en="Explore space. Experience time." data-zh="探索空间，感知时间。"></span></footer>
+</div>
+<script type="importmap">{"imports":{"three":"/assets/vendor/three/three.module.js?v=4"}}</script>
+<script type="module" src="/assets/app.js?v=17"></script>
+</body>
+</html>
